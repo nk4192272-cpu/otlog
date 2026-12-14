@@ -9,8 +9,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="OT Log">
-<link rel="apple-touch-icon" id="ico1" href="">
-<link rel="icon" id="ico2" href="">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" id="ico1" href="icon-192.png">
+<link rel="icon" id="ico2" href="icon-192.png">
 <style>
 :root{--bg:#f3f1e8;--card:#fff;--ink:#1d2a24;--mute:#6b766f;--line:#d9d6c8;--g:#1f5f4a;--gl:#d8ece3;--y:#b7791f;--yl:#faecc8;--r:#b3382c;--rl:#f7d9d5;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -89,7 +90,7 @@ document.addEventListener("change",function(e){var t=e.target;
  if(t.id==="mo"){month=t.value||month;render()}
  if(t.dataset.r){var v=parseFloat(t.value);S.rates[t.dataset.r]=isNaN(v)?DEF[t.dataset.r]:v;save();render()}
 });
-try{var cv=document.createElement("canvas");cv.width=cv.height=180;var x=cv.getContext("2d");x.fillStyle="#1f5f4a";x.fillRect(0,0,180,180);x.strokeStyle="#fff";x.lineWidth=10;x.beginPath();x.arc(90,84,56,0,7);x.stroke();x.lineWidth=9;x.lineCap="round";x.beginPath();x.moveTo(90,48);x.lineTo(90,84);x.lineTo(116,100);x.stroke();x.fillStyle="#f2c94c";x.font="bold 30px system-ui,sans-serif";x.textAlign="center";x.fillText("+OT",90,166);var u=cv.toDataURL("image/png");document.getElementById("ico1").href=u;document.getElementById("ico2").href=u}catch(e){}
+if("serviceWorker" in navigator){try{navigator.serviceWorker.register("sw.js")}catch(e){}}
 render();
 </script>
 </body>
