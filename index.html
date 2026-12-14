@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>My Overtime Log</title>
+<meta name="claude:search" content="A personal work-hours and overtime log for one employee. Pick a day, mark worked or off, enter overtime hours, and see the day's pay and monthly totals. Rates for weekday, Saturday half day, Sunday and overtime can be edited. Data is saved on the phone.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f5f4a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="OT Log">
+<link rel="apple-touch-icon" id="ico1" href="">
+<link rel="icon" id="ico2" href="">
+<style>
+:root{--bg:#f3f1e8;--card:#fff;--ink:#1d2a24;--mute:#6b766f;--line:#d9d6c8;--g:#1f5f4a;--gl:#d8ece3;--y:#b7791f;--yl:#faecc8;--r:#b3382c;--rl:#f7d9d5;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141b17;--card:#1e2823;--ink:#e8ece9;--mute:#98a39c;--line:#33413a;--g:#5fbf99;--gl:#1f3a2f;--y:#e3b14f;--yl:#3d3216;--r:#ef8a7e;--rl:#44201c}}
+:root[data-theme="dark"]{--bg:#141b17;--card:#1e2823;--ink:#e8ece9;--mute:#98a39c;--line:#33413a;--g:#5fbf99;--gl:#1f3a2f;--y:#e3b14f;--yl:#3d3216;--r:#ef8a7e;--rl:#44201c}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;padding-bottom:84px}
+header{padding:14px 16px 4px}h1{margin:0;font-size:22px;color:var(--g)}
+.tabs{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+.tabs button{flex:1;padding:14px 0;border:0;background:none;color:var(--mute);font:inherit;font-weight:600}
+.tabs button.on{color:var(--g);box-shadow:inset 0 3px 0 var(--g)}
+main{padding:8px 16px;max-width:560px;margin:auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:10px 0}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+input{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;width:100%}
+label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
+.st{display:flex;gap:8px;margin-top:6px}
+.st button{flex:1;padding:12px 0;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;font:inherit}
+.st .w.on{background:var(--gl);border-color:var(--g);color:var(--g);font-weight:700}
+.st .o.on{background:var(--rl);border-color:var(--r);color:var(--r);font-weight:700}
+.step{display:flex;align-items:center;gap:12px;margin-top:6px}
+.step button{width:56px;height:56px;border-radius:50%;border:1px solid var(--g);background:var(--gl);color:var(--g);font-size:28px}
+.step .n{flex:1;text-align:center;font-size:34px;font-weight:700}
+.mute{color:var(--mute);font-size:14px}.big{font-size:18px;font-weight:700}
+.total{font-size:36px;font-weight:800;color:var(--g)}
+.line{display:flex;justify-content:space-between;padding:3px 0}
+</style>
+</head>
+<body>
+<header><h1>My Overtime Log</h1></header>
+<main id="app"></main>
+<nav class="tabs"><button data-t="day">Daily</button><button data-t="mon">Monthly</button><button data-t="set">Rates</button></nav>
+<script>
+var KEY="otlog_v1",DEF={weekday:35,sat:17.5,sun:44,ot:4},S={rates:DEF,days:{}},tab="day",date=today(),month=today().slice(0,7);
+var DN=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+function today(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);S.rates=Object.assign({},DEF,p.rates);S.days=p.days||{}}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function dow(k){var a=k.split("-");return new Date(+a[0],+a[1]-1,+a[2]).getDay()}
+function get(k){var d=S.days[k],w=dow(k);return d||{worked:w!==0,ot:0}}
+function calc(k){var d=get(k),w=dow(k),r=S.rates;if(!d.worked)return{basic:0,ot:0,pay:0};
+ var b=w===0?r.sun:w===6?r.sat:r.weekday,o=d.ot*r.ot;return{basic:b,ot:o,pay:b+o}}
+function m(x){return "$"+(Math.round(x*100)/100).toFixed(2)}
+function render(){
+ document.querySelectorAll(".tabs button").forEach(function(b){b.classList.toggle("on",b.dataset.t===tab)});
+ var h="";
+ if(tab==="day"){
+  var d=get(date),c=calc(date),w=dow(date);
+  h+='<div class="card"><input type="date" id="dt" value="'+date+'"><div class="mute" style="margin-top:8px">'+DN[w]+(w===6?" · half day basic":w===0?" · normally off":" · basic 8 to 5")+'</div></div>';
+  h+='<div class="card"><label>Did you work?</label><div class="st"><button class="w'+(d.worked?" on":"")+'" data-wk="1">Worked</button><button class="o'+(!d.worked?" on":"")+'" data-wk="0">Off</button></div>';
+  if(d.worked)h+='<label>Overtime hours</label><div class="step"><button data-ot="-0.5">−</button><div class="n">'+d.ot+'</div><button data-ot="0.5">+</button></div>';
+  h+='</div><div class="card"><div class="mute">Pay for this day</div><div class="total">'+m(c.pay)+'</div><div class="line"><span class="mute">Basic pay</span><span>'+m(c.basic)+'</span></div><div class="line"><span class="mute">Overtime ('+(d.worked?d.ot:0)+' h × '+m(S.rates.ot)+')</span><span>'+m(c.ot)+'</span></div></div>';
+ }
+ if(tab==="mon"){
+  h+='<div class="card"><input type="month" id="mo" value="'+month+'"></div>';
+  var keys=Object.keys(S.days).filter(function(k){return k.indexOf(month)===0&&S.days[k].worked}).sort(),tot=0,oh=0,bs=0,os=0;
+  var rows=keys.map(function(k){var c=calc(k),d=S.days[k];tot+=c.pay;oh+=d.ot;bs+=c.basic;os+=c.ot;
+   return '<div class="card row" data-go="'+k+'"><div><div class="big">'+k.slice(8)+' '+DN[dow(k)].slice(0,3)+'</div><div class="mute">OT '+d.ot+' h</div></div><div class="big">'+m(c.pay)+'</div></div>'});
+  h+='<div class="card"><div class="mute">Total this month</div><div class="total">'+m(tot)+'</div><div class="line"><span class="mute">Days worked</span><span>'+keys.length+'</span></div><div class="line"><span class="mute">Overtime hours</span><span>'+oh+'</span></div><div class="line"><span class="mute">Basic pay</span><span>'+m(bs)+'</span></div><div class="line"><span class="mute">Overtime pay</span><span>'+m(os)+'</span></div></div>';
+  h+=rows.length?rows.join(""):'<div class="card mute">No days saved for this month yet. Use the Daily tab to add them.</div>';
+ }
+ if(tab==="set"){
+  var r=S.rates;
+  h+='<div class="card"><label>Weekday basic pay (Mon–Fri, 8 to 5)</label><input type="number" inputmode="decimal" data-r="weekday" value="'+r.weekday+'"><label>Saturday basic pay (half day)</label><input type="number" inputmode="decimal" data-r="sat" value="'+r.sat+'"><label>Sunday pay for working the day</label><input type="number" inputmode="decimal" data-r="sun" value="'+r.sun+'"><label>Overtime pay per hour</label><input type="number" inputmode="decimal" data-r="ot" value="'+r.ot+'"></div><div class="card mute">Changes save automatically and apply to every day, including past ones.</div>';
+ }
+ var a=document.getElementById("app");a.innerHTML=h;
+}
+document.addEventListener("click",function(e){var t=e.target.closest("button,[data-go]");if(!t)return;
+ if(t.dataset.t){tab=t.dataset.t;render()}
+ if(t.dataset.go){date=t.dataset.go;tab="day";render()}
+ if(t.dataset.wk!==undefined){var d=get(date);S.days[date]={worked:t.dataset.wk==="1",ot:d.ot};save();render()}
+ if(t.dataset.ot){var d2=get(date);S.days[date]={worked:true,ot:Math.max(0,Math.min(16,d2.ot+parseFloat(t.dataset.ot)))};save();render()}
+});
+document.addEventListener("change",function(e){var t=e.target;
+ if(t.id==="dt"){date=t.value||today();render()}
+ if(t.id==="mo"){month=t.value||month;render()}
+ if(t.dataset.r){var v=parseFloat(t.value);S.rates[t.dataset.r]=isNaN(v)?DEF[t.dataset.r]:v;save();render()}
+});
+try{var cv=document.createElement("canvas");cv.width=cv.height=180;var x=cv.getContext("2d");x.fillStyle="#1f5f4a";x.fillRect(0,0,180,180);x.strokeStyle="#fff";x.lineWidth=10;x.beginPath();x.arc(90,84,56,0,7);x.stroke();x.lineWidth=9;x.lineCap="round";x.beginPath();x.moveTo(90,48);x.lineTo(90,84);x.lineTo(116,100);x.stroke();x.fillStyle="#f2c94c";x.font="bold 30px system-ui,sans-serif";x.textAlign="center";x.fillText("+OT",90,166);var u=cv.toDataURL("image/png");document.getElementById("ico1").href=u;document.getElementById("ico2").href=u}catch(e){}
+render();
+</script>
+</body>
+</html>
